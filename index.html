@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🐶 안전 교육 OX 퀴즈 🐶</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Jua&display=swap');
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: 'Jua', sans-serif;
+    background: linear-gradient(135deg, #FFF9C4 0%, #FFECB3 30%, #FFE082 60%, #FFD54F 100%);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow-x: hidden;
+  }
+
+  /* ── 떠다니는 배경 장식 ── */
+  .floating-emoji {
+    position: fixed;
+    font-size: 2rem;
+    opacity: 0.3;
+    animation: floatAround 8s ease-in-out infinite;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .floating-emoji:nth-child(1) { top: 5%; left: 5%; animation-delay: 0s; }
+  .floating-emoji:nth-child(2) { top: 15%; right: 8%; animation-delay: 1.5s; }
+  .floating-emoji:nth-child(3) { bottom: 20%; left: 10%; animation-delay: 3s; }
+  .floating-emoji:nth-child(4) { bottom: 10%; right: 5%; animation-delay: 4.5s; }
+  .floating-emoji:nth-child(5) { top: 50%; left: 3%; animation-delay: 2s; }
+  .floating-emoji:nth-child(6) { top: 40%; right: 3%; animation-delay: 5s; }
+
+  @keyframes floatAround {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    25% { transform: translateY(-15px) rotate(5deg); }
+    50% { transform: translateY(0) rotate(0deg); }
+    75% { transform: translateY(15px) rotate(-5deg); }
+  }
+
+  /* ── 메인 카드 ── */
+  .quiz-container {
+    background: white;
+    border-radius: 30px;
+    padding: 40px 35px;
+    max-width: 650px;
+    width: 100%;
+    box-shadow: 0 10px 40px rgba(255, 183, 77, 0.4), 0 0 0 6px #FFD54F;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+    animation: popIn 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  }
+
+  @keyframes popIn {
+    0% { transform: scale(0.5); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  /* ── 헤더 ── */
+  .header {
+    margin-bottom: 25px;
+  }
+
+  .header h1 {
+    font-size: 2.2rem;
+    color: #E65100;
+    margin-bottom: 5px;
+    text-shadow: 2px 2px 0px #FFE082;
+  }
+
+  .header .subtitle {
+    font-size: 1.15rem;
+    color: #F57F17;
+    background: #FFF9C4;
+    display: inline-block;
+    padding: 6px 18px;
+    border-radius: 20px;
+    margin-top: 8px;
+  }
+
+  /* ── 진행 바 ── */
+  .progress-bar-container {
+    width: 100%;
+    height: 18px;
+    background: #FFF9C4;
+    border-radius: 10px;
+    margin: 18px 0 25px 0;
+    overflow: hidden;
+    border: 2px solid #FFD54F;
+  }
+
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #FFB300, #FF8F00);
+    border-radius: 10px;
+    transition: width 0.5s ease;
+    width: 0%;
+  }
+
+  .progress-text {
+    font-size: 1rem;
+    color: #F57F17;
+    margin-bottom: 10px;
+  }
+
+  /* ── 문제 영역 ── */
+  .question-section {
+    background: linear-gradient(135deg, #FFFDE7, #FFF9C4);
+    border-radius: 20px;
+    padding: 30px 25px;
+    margin-bottom: 25px;
+    border: 3px dashed #FFD54F;
+  }
+
+  .scenario {
+    font-size: 1.2rem;
+    color: #5D4037;
+    line-height: 1.8;
+    margin-bottom: 20px;
+    text-align: left;
+    background: white;
+    padding: 18px 20px;
+    border-radius: 15px;
+    border-left: 6px solid #FFB300;
+  }
+
+  .scenario .emoji-icon {
+    font-size: 2.5rem;
+    display: block;
+    text-align: center;
+    margin-bottom: 12px;
+  }
+
+  .question-text {
+    font-size: 1.6rem;
+    color: #E65100;
+    font-weight: bold;
+    line-height: 1.5;
+  }
+
+  /* ── O, X 버튼 ── */
+  .button-group {
+    display: flex;
+    gap: 25px;
+    justify-content: center;
+    margin: 25px 0 10px 0;
+  }
+
+  .btn-ox {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    border: 5px solid;
+    font-size: 4.5rem;
+    font-family: 'Jua', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+  }
+
+  .btn-ox:hover {
+    transform: scale(1.12);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+  }
+
+  .btn-ox:active {
+    transform: scale(0.95);
+  }
+
+  .btn-o {
+    background: linear-gradient(135deg, #E3F2FD, #BBDEFB);
+    border-color: #1976D2;
+    color: #1565C0;
+  }
+
+  .btn-x {
+    background: linear-gradient(135deg, #FCE4EC, #F8BBD0);
+    border-color: #C2185B;
+    color: #AD1457;
+  }
+
+  /* ── 결과 메시지 ── */
+  .result-box {
+    display: none;
+    padding: 25px;
+    border-radius: 20px;
+    margin-top: 20px;
+    animation: slideUp 0.4s ease;
+  }
+
+  @keyframes slideUp {
+    0% { transform: translateY(30px); opacity: 0; }
+    100% { transform: translateY(0); opacity: 1; }
+  }
+
+  .result-wrong {
+    background: linear-gradient(135deg, #FFF3E0, #FFE0B2);
+    border: 3px solid #FF9800;
+  }
+
+  .result-wrong h2 {
+    font-size: 1.6rem;
+    color: #E65100;
+    margin-bottom: 12px;
+  }
+
+  .result-wrong p {
+    font-size: 1.2rem;
+    color: #4E342E;
+    line-height: 1.7;
+    text-align: left;
+  }
+
+  .result-correct {
+    background: linear-gradient(135deg, #E8F5E9, #C8E6C9);
+    border: 3px solid #4CAF50;
+  }
+
+  .result-correct h2 {
+    font-size: 2rem;
+    color: #2E7D32;
+    margin-bottom: 10px;
+  }
+
+  .result-correct p {
+    font-size: 1.2rem;
+    color: #1B5E20;
+    line-height: 1.7;
+  }
+
+  /* ── 액션 버튼 ── */
+  .btn-action {
+    display: inline-block;
+    margin-top: 18px;
+    padding: 14px 40px;
+    font-size: 1.3rem;
+    font-family: 'Jua', sans-serif;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+  }
+
+  .btn-action:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+  }
+
+  .btn-retry {
+    background: linear-gradient(135deg, #FF9800, #F57C00);
+    color: white;
+  }
+
+  .btn-next {
+    background: linear-gradient(135deg, #66BB6A, #43A047);
+    color: white;
+  }
+
+  .btn-restart {
+    background: linear-gradient(135deg, #FFD54F, #FFB300);
+    color: #4E342E;
+    font-size: 1.4rem;
+    padding: 16px 50px;
+  }
+
+  /* ── 축하 효과 (색종이) ── */
+  .confetti-container {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 100;
+    overflow: hidden;
+  }
+
+  .confetti {
+    position: absolute;
+    top: -10px;
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    animation: confettiFall 3s ease-in forwards;
+  }
+
+  @keyframes confettiFall {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* ── 최종 결과 화면 ── */
+  .final-screen {
+    display: none;
+  }
+
+  .final-screen .trophy {
+    font-size: 5rem;
+    animation: bounce 1s ease infinite;
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-15px); }
+  }
+
+  .final-screen h2 {
+    font-size: 2rem;
+    color: #E65100;
+    margin: 15px 0;
+  }
+
+  .final-screen p {
+    font-size: 1.3rem;
+    color: #5D4037;
+    line-height: 1.8;
+  }
+
+  .star-rating {
+    font-size: 3rem;
+    margin: 15px 0;
+  }
+
+  /* ── 시작 화면 ── */
+  .start-screen .mascot {
+    font-size: 5rem;
+    animation: bounce 1.5s ease infinite;
+  }
+
+  .start-screen h2 {
+    font-size: 1.4rem;
+    color: #5D4037;
+    margin: 15px 0;
+    line-height: 1.6;
+  }
+
+  .btn-start {
+    background: linear-gradient(135deg, #FF9800, #F57C00);
+    color: white;
+    font-size: 1.6rem;
+    padding: 18px 60px;
+    margin-top: 10px;
+  }
+
+  /* ── 반응형 ── */
+  @media (max-width: 500px) {
+    .quiz-container { padding: 25px 18px; }
+    .header h1 { font-size: 1.7rem; }
+    .question-text { font-size: 1.3rem; }
+    .btn-ox { width: 110px; height: 110px; font-size: 3.5rem; }
+    .scenario { font-size: 1.05rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 떠다니는 배경 이모지 -->
+<div class="floating-emoji">🐶</div>
+<div class="floating-emoji">⭐</div>
+<div class="floating-emoji">🌼</div>
+<div class="floating-emoji">🐾</div>
+<div class="floating-emoji">🌈</div>
+<div class="floating-emoji">💛</div>
+
+<div class="quiz-container">
+
+  <!-- ===== 시작 화면 ===== -->
+  <div class="start-screen" id="startScreen">
+    <div class="header">
+      <h1>🛡️ 안전 교육 OX 퀴즈 🛡️</h1>
+    </div>
+    <div class="mascot">🐶</div>
+    <h2>
+      낯선 사람이 강아지로 유혹할 때,<br>
+      어떻게 해야 할까요?<br><br>
+      퀴즈를 풀며 함께 배워 봐요! 🎓
+    </h2>
+    <button class="btn-action btn-start" onclick="startQuiz()">시작하기 🚀</button>
+  </div>
+
+  <!-- ===== 퀴즈 화면 ===== -->
+  <div id="quizScreen" style="display:none;">
+    <div class="header">
+      <h1>🛡️ 안전 교육 OX 퀴즈 🛡️</h1>
+      <div class="subtitle">📚 낯선 사람 대처법 - 강아지 유혹 편</div>
+    </div>
+
+    <div class="progress-text" id="progressText">문제 1 / 5</div>
+    <div class="progress-bar-container">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div class="question-section" id="questionSection">
+      <div class="scenario" id="scenario"></div>
+      <div class="question-text" id="questionText"></div>
+    </div>
+
+    <div class="button-group" id="buttonGroup">
+      <button class="btn-ox btn-o" onclick="checkAnswer('O')">⭕</button>
+      <button class="btn-ox btn-x" onclick="checkAnswer('X')">❌</button>
+    </div>
+
+    <div class="result-box result-wrong" id="wrongBox">
+      <h2>🤔 다시 생각해 봐요!</h2>
+      <p id="wrongExplanation"></p>
+      <button class="btn-action btn-retry" onclick="retryQuestion()">🔄 다시 하기</button>
+    </div>
+
+    <div class="result-box result-correct" id="correctBox">
+      <h2>🎉 참 잘했어요!</h2>
+      <p id="correctExplanation"></p>
+      <button class="btn-action btn-next" onclick="nextQuestion()">다음 문제 ➡️</button>
+    </div>
+  </div>
+
+  <!-- ===== 최종 결과 화면 ===== -->
+  <div class="final-screen" id="finalScreen">
+    <div class="header">
+      <h1>🏆 퀴즈 완료! 🏆</h1>
+    </div>
+    <div class="trophy">🎖️</div>
+    <div class="star-rating" id="starRating"></div>
+    <h2 id="finalMessage"></h2>
+    <p id="finalTip"></p>
+    <button class="btn-action btn-restart" onclick="restartQuiz()">🔄 처음부터 다시 하기</button>
+  </div>
+
+</div>
+
+<!-- 색종이 효과 컨테이너 -->
+<div class="confetti-container" id="confettiContainer"></div>
+
+<script>
+  // ──────── 퀴즈 데이터 ────────
+  const quizData = [
+    {
+      scenario: '<span class="emoji-icon">🐶🧑‍🦱</span>학교가 끝나고 집에 가는 길이에요. 낯선 아저씨가 다가와서 말해요.<br><br>"얘야, 저기 골목에 정말 귀여운 강아지가 있는데, 같이 가서 볼래?"',
+      question: '강아지가 보고 싶으니까 따라간다. ⭕ 일까요 ❌ 일까요?',
+      answer: 'X',
+      wrongExplanation: '🚨 <b>절대 따라가면 안 돼요!</b><br><br>낯선 사람이 "강아지를 보여줄게"라고 말하는 것은 <b>나를 한적한 곳으로 데려가려는 거짓말</b>일 수 있어요. 아무리 강아지가 보고 싶어도 모르는 사람을 따라가면 위험해요! 🙅',
+      correctExplanation: '👏 맞아요! 낯선 사람이 강아지를 보여준다고 해도 <b>절대 따라가면 안 돼요</b>. 아는 사람이 아니면 무조건 거절하는 게 안전해요! 🛡️'
+    },
+    {
+      scenario: '<span class="emoji-icon">🐕📱</span>공원에서 놀고 있는데, 모르는 아주머니가 말해요.<br><br>"내 강아지가 저쪽에서 아파서 울고 있어. 너 착하니까 같이 가서 도와줄 수 있어?"',
+      question: '불쌍하니까 아주머니를 따라가서 도와준다. ⭕ 일까요 ❌ 일까요?',
+      answer: 'X',
+      wrongExplanation: '🚨 <b>착한 마음을 이용하는 거예요!</b><br><br>나쁜 사람은 "도와달라"는 말로 어린이의 <b>착한 마음을 이용</b>할 수 있어요. 어른이 아이에게 도움을 요청하는 것 자체가 이상한 거예요. 어른은 다른 어른에게 도움을 구해야 해요! 💡',
+      correctExplanation: '👏 훌륭해요! 어른이 어린이에게 도움을 요청하는 것은 이상한 거예요. <b>"어른에게 부탁하세요"</b>라고 말하고 자리를 피하는 게 맞아요! 💪'
+    },
+    {
+      scenario: '<span class="emoji-icon">🐩🚗</span>학원에 가려고 버스를 기다리고 있어요. 낯선 사람이 차 안에서 말해요.<br><br>"이 차에 귀여운 강아지가 있는데, 한 번 만져볼래? 태워다 줄게!"',
+      question: '낯선 사람의 차에는 절대 타지 않는다. ⭕ 일까요 ❌ 일까요?',
+      answer: 'O',
+      wrongExplanation: '💡 <b>이번엔 반대예요!</b><br><br>낯선 사람의 차에 <b>절대 타면 안 되는 것이 맞아요!</b> 그러니까 이 문장은 ⭕가 정답이에요. 차에 한번 타면 도망가기 아주 어려워요. 강아지가 있다는 말은 거짓말일 수 있어요! 🚗🚫',
+      correctExplanation: '👏 잘 읽었어요! 낯선 사람의 차에는 <b>절대 타면 안 돼요</b>. 이 문장은 올바른 행동이니까 ⭕가 맞아요! 차에 타면 도망가기 매우 어려워요! 🚫🚗'
+    },
+    {
+      scenario: '<span class="emoji-icon">🏃‍♂️📢</span>낯선 사람이 계속 따라오면서 "강아지 만져볼래?"라고 자꾸 말을 걸어요. 무서운 느낌이 들어요.',
+      question: '"싫어요! 안 갈 거예요!" 크게 소리치고 사람 많은 곳으로 뛰어간다. ⭕ 일까요 ❌ 일까요?',
+      answer: 'O',
+      wrongExplanation: '💡 <b>이번엔 반대예요!</b><br><br>"싫어요!"라고 크게 소리치고 <b>사람 많은 곳으로 도망가는 것이 올바른 행동</b>이에요! 그러니까 ⭕가 정답이에요. 위험할 때는 큰 소리로 "도와주세요!"라고 외치세요! 📢',
+      correctExplanation: '👏 완벽해요! 무서울 때는 <b>"싫어요! 안 갈 거예요!"</b> 크게 소리치고, 편의점이나 사람 많은 곳으로 뛰어가야 해요. 근처 어른에게 도움을 요청하세요! 🏪'
+    },
+    {
+      scenario: '<span class="emoji-icon">👨‍👩‍👧‍👦🗣️</span>집에 돌아와서 오늘 있었던 일을 생각해요. 낯선 사람이 강아지를 보여준다고 했던 일이 떠올라요.',
+      question: '별일 아니니까 부모님께 말하지 않는다. ⭕ 일까요 ❌ 일까요?',
+      answer: 'X',
+      wrongExplanation: '🚨 <b>꼭 말해야 해요!</b><br><br>낯선 사람이 말을 걸었던 일은 <b>반드시 부모님, 선생님, 믿을 수 있는 어른에게 말해야 해요</b>. "별일 아닌데…"라고 생각하지 말고, 작은 일이라도 꼭 이야기하세요! 🗣️',
+      correctExplanation: '👏 대단해요! 낯선 사람이 말을 걸었던 일은 아무리 작은 일이라도 <b>반드시 부모님이나 선생님께 말해야</b> 해요. 그래야 나와 다른 친구들도 안전할 수 있어요! 💛'
+    }
+  ];
+
+  let currentQuestion = 0;
+  let score = 0;
+
+  // ──────── 시작 ────────
+  function startQuiz() {
+    document.getElementById('startScreen').style.display = 'none';
+    document.getElementById('quizScreen').style.display = 'block';
+    currentQuestion = 0;
+    score = 0;
+    loadQuestion();
+  }
+
+  // ──────── 문제 로드 ────────
+  function loadQuestion() {
+    const q = quizData[currentQuestion];
+    document.getElementById('scenario').innerHTML = q.scenario;
+    document.getElementById('questionText').innerHTML = q.question;
+    document.getElementById('progressText').textContent = `문제 ${currentQuestion + 1} / ${quizData.length}`;
+    document.getElementById('progressBar').style.width = `${(currentQuestion / quizData.length) * 100}%`;
+
+    // 결과 박스 숨기기
+    document.getElementById('wrongBox').style.display = 'none';
+    document.getElementById('correctBox').style.display = 'none';
+    document.getElementById('buttonGroup').style.display = 'flex';
+
+    // 애니메이션 재적용
+    document.getElementById('questionSection').style.animation = 'none';
+    setTimeout(() => {
+      document.getElementById('questionSection').style.animation = 'slideUp 0.4s ease';
+    }, 10);
+  }
+
+  // ──────── 정답 확인 ────────
+  function checkAnswer(selected) {
+    const q = quizData[currentQuestion];
+
+    if (selected === q.answer) {
+      // 정답!
+      score++;
+      document.getElementById('correctExplanation').innerHTML = q.correctExplanation;
+      document.getElementById('correctBox').style.display = 'block';
+      document.getElementById('wrongBox').style.display = 'none';
+      document.getElementById('buttonGroup').style.display = 'none';
+      launchConfetti();
+
+      // 마지막 문제인 경우 버튼 텍스트 변경
+      const nextBtn = document.getElementById('correctBox').querySelector('.btn-next');
+      if (currentQuestion === quizData.length - 1) {
+        nextBtn.textContent = '결과 보기 🏆';
+      } else {
+        nextBtn.textContent = '다음 문제 ➡️';
+      }
+    } else {
+      // 오답
+      document.getElementById('wrongExplanation').innerHTML = q.wrongExplanation;
+      document.getElementById('wrongBox').style.display = 'block';
+      document.getElementById('correctBox').style.display = 'none';
+      document.getElementById('buttonGroup').style.display = 'none';
+
+      // 흔들기 효과
+      document.getElementById('wrongBox').style.animation = 'none';
+      setTimeout(() => {
+        document.getElementById('wrongBox').style.animation = 'slideUp 0.4s ease';
+      }, 10);
+    }
+  }
+
+  // ──────── 다시 하기 ────────
+  function retryQuestion() {
+    document.getElementById('wrongBox').style.display = 'none';
+    document.getElementById('buttonGroup').style.display = 'flex';
+  }
+
+  // ──────── 다음 문제 ────────
+  function nextQuestion() {
+    currentQuestion++;
+    if (currentQuestion < quizData.length) {
+      loadQuestion();
+    } else {
+      showFinalScreen();
+    }
+  }
+
+  // ──────── 최종 화면 ────────
+  function showFinalScreen() {
+    document.getElementById('quizScreen').style.display = 'none';
+    document.getElementById('finalScreen').style.display = 'block';
+
+    // 별점
+    let stars = '';
+    const starCount = Math.ceil((score / quizData.length) * 5);
+    for (let i = 0; i < 5; i++) {
+      stars += i < starCount ? '⭐' : '☆';
+    }
+    document.getElementById('starRating').textContent = stars;
+
+    document.getElementById('finalMessage').textContent = `${quizData.length}문제 모두 완료! 🎉`;
+    document.getElementById('finalTip').innerHTML = `
+      <br>🔑 <b>오늘 배운 안전 수칙을 기억해요!</b><br><br>
+      1️⃣ 낯선 사람을 절대 따라가지 않아요<br>
+      2️⃣ "싫어요!" 크게 소리쳐요<br>
+      3️⃣ 사람 많은 곳으로 도망가요<br>
+      4️⃣ 부모님께 꼭 말해요<br><br>
+      💛 여러분은 안전 지킴이! 💛
+    `;
+
+    launchConfetti();
+    setTimeout(launchConfetti, 800);
+    setTimeout(launchConfetti, 1600);
+  }
+
+  // ──────── 다시 시작 ────────
+  function restartQuiz() {
+    document.getElementById('finalScreen').style.display = 'none';
+    document.getElementById('startScreen').style.display = 'block';
+  }
+
+  // ──────── 색종이 효과 ────────
+  function launchConfetti() {
+    const container = document.getElementById('confettiContainer');
+    const colors = ['#FFD54F', '#FF7043', '#66BB6A', '#42A5F5', '#AB47BC', '#FF4081', '#FFEE58'];
+    for (let i = 0; i < 40; i++) {
+      const confetti = document.createElement('div');
+      confetti.className = 'confetti';
+      confetti.style.left = Math.random() * 100 + '%';
+      confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+      confetti.style.animationDelay = Math.random() * 1.5 + 's';
+      confetti.style.animationDuration = (2 + Math.random() * 2) + 's';
+      confetti.style.width = (8 + Math.random() * 10) + 'px';
+      confetti.style.height = (8 + Math.random() * 10) + 'px';
+      container.appendChild(confetti);
+      setTimeout(() => confetti.remove(), 4000);
+    }
+  }
+</script>
+
+</body>
+</html>
